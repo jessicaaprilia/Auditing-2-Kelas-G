@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diorama 3D Interaktif &amp; Simulator Audit PT NDL</title>
+
+  <!-- Google Fonts & Tailwind CSS -->
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- 3D & Data Visualization Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brandBg: '#faf9f5',
+            surfaceLow: '#ffffff',
+            surfaceMid: '#f1efe8',
+            surfaceHigh: '#e6e2d6',
+            brandPrimary: '#17181a',
+            brandSecondary: '#1f4e5f',
+            brandGold: '#f2b705',
+            brandAmber: '#d99000',
+            brandError: '#b42318',
+            brandPine: '#2b6e52',
+            brandBorder: '#dedad0'
+          },
+          fontFamily: {
+            headline: ['Source Serif 4', 'serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['Geist Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    body {
+      background-color: #faf9f5;
+      color: #17181a;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1efe8;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #dedad0;
+      border-radius: 3px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #1f4e5f;
+    }
+    .d-pad-btn {
+      touch-action: manipulation;
+      user-select: none;
+    }
+    .d-pad-btn:active {
+      transform: scale(0.92);
+      background-color: #f2b705 !important;
+    }
+  </style>
+</head>
+<body class="custom-scrollbar text-sm antialiased">
+  <div class="max-w-[1360px] mx-auto p-4 sm:p-6 space-y-6">
+
+    <!-- Header Dossier -->
+    <header class="border-b-2 border-brandPrimary pb-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="bg-brandGold text-brandPrimary px-2.5 py-1 text-xs font-bold font-mono tracking-wider uppercase rounded-sm">
+            Kertas Kerja Audit 3D
+          </span>
+          <span class="text-xs font-mono text-gray-600 uppercase tracking-tight">
+            PT Nusantara Distribusi Logistik · Periode 31 Des 2023 · KAP Reza &amp; Rekan
+          </span>
+        </div>
+        <span class="text-xs font-mono text-gray-500">Acuan ISA 500 / SA 500 &amp; Arens Bab 14</span>
+      </div>
+
+      <h1 class="font-headline text-2xl sm:text-4xl font-bold text-brandPrimary leading-tight">
+        Diorama Isometrik 3D &amp; Mini-Game Simulator Audit PT NDL
+      </h1>
+      <p class="text-brandSecondary font-semibold text-base sm:text-lg max-w-4xl">
+        Eksplorasi siklus akuntansi dari Gudang hingga Pelaporan Keuangan. Kontrol karakter Auditor secara fisik dalam mini-game atau gunakan mode orbit diorama untuk menemukan 5 temuan audit material.
+      </p>
+
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+        <div class="bg-surfaceLow border border-brandBorder rounded p-3.5 shadow-sm">
+          <p class="font-mono text-xs text-gray-500 uppercase tracking-wider">Penjualan Bersih (Unaudited)</p>
+          <p class="font-headline text-xl font-bold text-brandPrimary mt-1">Rp14.450.000.000</p>
+          <p class="text-xs text-brandPine font-medium mt-0.5">Kredit Rp12,50 M · Tunai Rp2,30 M</p>
+        </div>
+        <div class="bg-surfaceLow border border-brandBorder rounded p-3.5 shadow-sm">
+          <p class="font-mono text-xs text-gray-500 uppercase tracking-wider">Piutang Usaha Bruto</p>
+          <p class="font-headline text-xl font-bold text-brandPrimary mt-1">Rp3.450.000.000</p>
+          <p class="text-xs text-gray-600 font-medium mt-0.5">8 Pelanggan · Penyisihan -Rp172,5 Jt</p>
+        </div>
+        <div class="bg-surfaceLow border border-brandBorder rounded p-3.5 shadow-sm">
+          <p class="font-mono text-xs text-gray-500 uppercase tracking-wider">Misi Audit Quest</p>
+          <p class="font-headline text-xl font-bold text-brandError mt-1" id="kpi-quest-status">0 / 5 Temuan Diselidiki</p>
+          <p class="text-xs text-brandAmber font-medium mt-0.5" id="kpi-quest-sub">Gunakan Auditor untuk mengoleksi KKP</p>
+        </div>
+        <div class="bg-surfaceLow border border-brandBorder rounded p-3.5 shadow-sm">
+          <p class="font-mono text-xs text-gray-500 uppercase tracking-wider">Dampak Bersih Post-AJE</p>
+          <p class="font-headline text-xl font-bold text-brandPrimary mt-1" id="kpi-adjusted-sales">Rp14.475.000.000</p>
+          <p class="text-xs text-brandSecondary font-medium mt-0.5" id="kpi-adjusted-delta">Penjualan +Rp25 Jt · Piutang -Rp5 Jt</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Interactive 3D Workbench & Game Viewport -->
+    <section class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-brandPrimary pb-2">
+        <div class="flex items-center gap-2">
+          <span class="bg-brandPrimary text-white text-xs font-mono px-2 py-0.5 rounded uppercase">01 · Diorama &amp; Simulator 3D</span>
+          <span class="text-xs text-gray-600 font-medium">Navigasi Orbit 3D &amp; Kontrol Karakter Auditor</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-toggle-game" onclick="toggleGameMode()" class="bg-brandGold text-brandPrimary font-bold px-3 py-1.5 rounded border border-brandPrimary hover:bg-yellow-400 transition flex items-center gap-1.5 shadow-sm text-xs">
+            <i data-lucide="gamepad-2" class="w-4 h-4"></i>
+            <span id="txt-toggle-game">Aktifkan Mini Game Audit</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Canvas Viewport Column -->
+        <div class="lg:col-span-8 bg-surfaceLow border border-brandBorder rounded-lg overflow-hidden shadow-sm flex flex-col">
+          <!-- Toolbar Controls -->
+          <div class="bg-surfaceMid px-3 py-2 border-b border-brandBorder flex flex-wrap items-center justify-between gap-2">
+            <!-- Mode Aliran -->
+            <div class="flex items-center gap-1">
+              <button id="mode-both" onclick="setFlowMode('both')" class="px-2.5 py-1 text-xs font-semibold rounded border border-brandPrimary bg-brandPrimary text-white">Simultan</button>
+              <button id="mode-tracing" onclick="setFlowMode('tracing')" class="px-2.5 py-1 text-xs font-semibold rounded border border-brandBorder bg-surfaceLow text-brandSecondary hover:bg-surfaceHigh">Tracing (Kiri→Kanan)</button>
+              <button id="mode-vouching" onclick="setFlowMode('vouching')" class="px-2.5 py-1 text-xs font-semibold rounded border border-brandBorder bg-surfaceLow text-brandAmber hover:bg-surfaceHigh">Vouching (Kanan→Kiri)</button>
+            </div>
+
+            <!-- Cam Controls -->
+            <div class="flex items-center gap-1">
+              <button onclick="togglePlay()" class="p-1.5 rounded border border-brandBorder bg-surfaceLow hover:bg-surfaceHigh text-brandPrimary" title="Pause/Play Animasi">
+                <i data-lucide="pause" id="ico-play" class="w-4 h-4"></i>
+              </button>
+              <button onclick="zoomCamera(-3)" class="p-1.5 rounded border border-brandBorder bg-surfaceLow hover:bg-surfaceHigh text-brandPrimary" title="Zoom In">
+                <i data-lucide="zoom-in" class="w-4 h-4"></i>
+              </button>
+              <button onclick="zoomCamera(3)" class="p-1.5 rounded border border-brandBorder bg-surfaceLow hover:bg-surfaceHigh text-brandPrimary" title="Zoom Out">
+                <i data-lucide="zoom-out" class="w-4 h-4"></i>
+              </button>
+              <button onclick="resetHeroCamera()" class="px-2.5 py-1 text-xs font-semibold rounded border border-brandBorder bg-surfaceLow hover:bg-surfaceHigh text-brandPrimary flex items-center gap-1">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span>Reset</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3D Canvas Area -->
+          <div class="relative w-full h-[480px] sm:h-[540px] bg-[#f5f3ec] overflow-hidden" id="stage-container">
+            <canvas id="diorama-canvas" class="w-full h-full cursor-grab active:cursor-grabbing focus:outline-none" tabindex="0"></canvas>
+
+            <!-- Legend Overlay -->
+            <div class="absolute top-2 left-2 flex flex-wrap gap-1.5 pointer-events-none max-w-[90%]">
+              <span class="bg-surfaceLow/90 border border-brandBorder text-[11px] font-mono px-2 py-0.5 rounded shadow-sm flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-sm bg-brandSecondary"></span> Alur Akuntansi (Tracing)
+              </span>
+              <span class="bg-surfaceLow/90 border border-brandBorder text-[11px] font-mono px-2 py-0.5 rounded shadow-sm flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-sm bg-brandAmber"></span> Alur Audit (Vouching)
+              </span>
+              <span class="bg-surfaceLow/90 border border-brandBorder text-[11px] font-mono px-2 py-0.5 rounded shadow-sm flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-sm bg-brandError"></span> Artefak Anomali A-E
+              </span>
+            </div>
+
+            <!-- Interaction Prompt Overlay (Game Mode) -->
+            <div id="game-prompt" class="absolute bottom-16 left-1/2 -translate-x-1/2 hidden bg-brandPrimary text-white font-bold text-xs px-4 py-2 rounded-full shadow-lg border-2 border-brandGold flex items-center gap-2 animate-bounce cursor-pointer" onclick="interactNearestArtifact()">
+              <i data-lucide="sparkles" class="w-4 h-4 text-brandGold"></i>
+              <span id="prompt-text">Tekan E / Klik untuk Inspeksi Artefak</span>
+            </div>
+
+            <!-- Virtual D-Pad Touch Controls (Game Mode) -->
+            <div id="dpad-container" class="absolute bottom-3 left-3 hidden flex-col gap-1 z-10 opacity-90">
+              <div class="flex justify-center">
+                <button class="d-pad-btn bg-brandPrimary/80 text-white w-10 h-10 rounded font-bold border border-brandGold flex items-center justify-center" onmousedown="setVirtualKey('Up', true)" onmouseup="setVirtualKey('Up', false)" ontouchstart="setVirtualKey('Up', true)" ontouchend="setVirtualKey('Up', false)">▲</button>
+              </div>
+              <div class="flex gap-2">
+                <button class="d-pad-btn bg-brandPrimary/80 text-white w-10 h-10 rounded font-bold border border-brandGold flex items-center justify-center" onmousedown="setVirtualKey('Left', true)" onmouseup="setVirtualKey('Left', false)" ontouchstart="setVirtualKey('Left', true)" ontouchend="setVirtualKey('Left', false)">◄</button>
+                <button class="d-pad-btn bg-brandGold text-brandPrimary w-10 h-10 rounded font-bold border border-brandPrimary flex items-center justify-center text-xs" onclick="interactNearestArtifact()">E</button>
+                <button class="d-pad-btn bg-brandPrimary/80 text-white w-10 h-10 rounded font-bold border border-brandGold flex items-center justify-center" onmousedown="setVirtualKey('Right', true)" onmouseup="setVirtualKey('Right', false)" ontouchstart="setVirtualKey('Right', true)" ontouchend="setVirtualKey('Right', false)">►</button>
+              </div>
+              <div class="flex justify-center">
+                <button class="d-pad-btn bg-brandPrimary/80 text-white w-10 h-10 rounded font-bold border border-brandGold flex items-center justify-center" onmousedown="setVirtualKey('Down', true)" onmouseup="setVirtualKey('Down', false)" ontouchstart="setVirtualKey('Down', true)" ontouchend="setVirtualKey('Down', false)">▼</button>
+              </div>
+            </div>
+
+            <!-- Stage Tooltip -->
+            <div id="stage-tooltip" class="absolute hidden pointer-events-none bg-brandPrimary text-white p-2 rounded shadow-md text-xs font-sans max-w-xs z-20 border border-brandGold">
+            </div>
+
+            <!-- Finding Quick Pills -->
+            <div class="absolute bottom-2 right-2 flex flex-wrap gap-1 max-w-[70%] justify-end pointer-events-auto">
+              <button onclick="selectArtifact('temuan-a')" class="px-2 py-1 bg-surfaceLow/90 hover:bg-brandGold text-brandPrimary border border-brandBorder font-mono text-[11px] font-bold rounded shadow-sm">A: Fiktif</button>
+              <button onclick="selectArtifact('temuan-b')" class="px-2 py-1 bg-surfaceLow/90 hover:bg-brandGold text-brandPrimary border border-brandBorder font-mono text-[11px] font-bold rounded shadow-sm">B: Unbilled</button>
+              <button onclick="selectArtifact('temuan-c')" class="px-2 py-1 bg-surfaceLow/90 hover:bg-brandGold text-brandPrimary border border-brandBorder font-mono text-[11px] font-bold rounded shadow-sm">C: Diskon</button>
+              <button onclick="selectArtifact('temuan-d')" class="px-2 py-1 bg-surfaceLow/90 hover:bg-brandGold text-brandPrimary border border-brandBorder font-mono text-[11px] font-bold rounded shadow-sm">D: Lapping</button>
+              <button onclick="selectArtifact('temuan-e')" class="px-2 py-1 bg-surfaceLow/90 hover:bg-brandGold text-brandPrimary border border-brandBorder font-mono text-[11px] font-bold rounded shadow-sm">E: Cutoff</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inspector Panel Column -->
+        <div class="lg:col-span-4 bg-surfaceLow border border-brandBorder rounded-lg p-4 shadow-sm space-y-4">
+          <div>
+            <label for="artifact-select" class="block font-mono text-xs font-bold uppercase text-gray-500 mb-1">Pilih Artefak / Zona Audit</label>
+            <select id="artifact-select" onchange="handleArtifactSelectChange(this.value)" class="w-full bg-surfaceLow border border-brandBorder rounded px-3 py-2 text-sm font-semibold text-brandPrimary focus:outline-none focus:ring-2 focus:ring-brandSecondary">
+              <option value="overview">Tinjauan Umum: 4 Zona Siklus Penjualan</option>
+              <optgroup label="Zona 1: Dokumen Sumber &amp; Gudang">
+                <option value="temuan-b">BOL-4410 · PT Mitra Sarana (Temuan B: Unbilled)</option>
+                <option value="po-valid">PO-8840 &amp; BOL-4950 · PT Graha Indah (Valid)</option>
+                <option value="temuan-c">Price List &amp; INV-8890 · PT Bangun Sejahtera (Temuan C)</option>
+              </optgroup>
+              <optgroup label="Zona 2: Jurnal &amp; Kasir">
+                <option value="temuan-a">INV-8842 · PT Mega Konstruksi (Temuan A: Fiktif)</option>
+                <option value="temuan-d">CR-1055 &amp; Proof of Cash (Temuan D: Lapping)</option>
+                <option value="temuan-e">BOL-4998 / INV-8902 · PT Jaya Logistik (Temuan E: Cutoff)</option>
+              </optgroup>
+              <optgroup label="Zona 3 &amp; 4: Buku Besar &amp; Pelaporan">
+                <option value="gl-subledger">Buku Besar 1120/4110 &amp; Pembantu Piutang</option>
+                <option value="fs-kkp">Laporan Keuangan Unaudited &amp; Kertas Kerja AJE</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div id="inspector-badges" class="flex flex-wrap gap-1.5">
+            <span class="bg-brandSecondary text-white px-2 py-0.5 text-xs font-mono font-semibold rounded">Arsitektur Siklus</span>
+            <span class="bg-brandGold text-brandPrimary px-2 py-0.5 text-xs font-mono font-semibold rounded">4 Zona · 5 Temuan</span>
+          </div>
+
+          <div class="space-y-2 border-t border-brandBorder pt-3">
+            <h3 id="inspector-title" class="font-headline text-lg font-bold text-brandPrimary leading-tight">Siklus Penjualan &amp; Penagihan PT NDL</h3>
+            <p id="inspector-desc" class="text-xs text-gray-600 leading-relaxed">
+              Diorama memetakan alur transaksi dari Gudang (kiri) menuju Laporan Keuangan (kanan). Aktifkan Mini Game Audit untuk menjelajahi area 3D secara fisik dengan karakter Auditor.
+            </p>
+          </div>
+
+          <dl id="inspector-meta" class="bg-surfaceMid border border-brandBorder rounded p-3 space-y-2 text-xs">
+            <div>
+              <dt class="font-mono text-[10px] text-gray-500 uppercase">Arah Akuntansi (Maju)</dt>
+              <dd class="font-semibold text-brandPrimary">Dokumen Sumber → Jurnal → Buku Besar → Lap. Keuangan</dd>
+            </div>
+            <div>
+              <dt class="font-mono text-[10px] text-gray-500 uppercase">Arah Audit (Mundur)</dt>
+              <dd class="font-semibold text-brandPrimary">Lap. Keuangan → Buku Besar → Jurnal → Dokumen Sumber</dd>
+            </div>
+            <div>
+              <dt class="font-mono text-[10px] text-gray-500 uppercase">Saldo Utama 2023</dt>
+              <dd class="font-semibold text-brandPrimary">Penjualan Rp14,45 M · Piutang Rp3,45 M</dd>
+            </div>
+          </dl>
+
+          <button id="btn-clear-focus" onclick="selectArtifact('overview')" hidden class="w-full bg-surfaceHigh hover:bg-brandBorder text-brandPrimary font-semibold py-1.5 px-3 rounded text-xs flex items-center justify-center gap-1 transition">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+            <span>Kembali ke Tinjauan Umum</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Metodologi Vouching vs Tracing -->
+    <section class="space-y-3 pt-4 border-t border-brandBorder">
+      <div class="flex items-center gap-2 border-b border-brandPrimary pb-2">
+        <span class="bg-brandSecondary text-white text-xs font-mono px-2 py-0.5 rounded uppercase">02 · Metodologi ISA 500</span>
+        <h2 class="font-headline text-xl font-bold text-brandPrimary">Arah Pengujian Audit (Direction of Testing)</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-surfaceLow border-t-4 border-brandSecondary border-x border-b border-brandBorder p-4 rounded-b shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="bg-teal-100 text-brandSecondary px-2 py-0.5 rounded font-mono text-xs font-bold">Kiri → Kanan (Forward)</span>
+            <span class="text-xs font-bold text-brandPine">Asersi Kelengkapan</span>
+          </div>
+          <h3 class="font-headline text-base font-bold text-brandPrimary">Siklus Akuntansi &amp; Teknik Tracing</h3>
+          <p class="text-xs text-gray-600 leading-relaxed">
+             Auditor menelusuri dari <strong>Dokumen Pengiriman (BOL)</strong> di gudang menuju ke <strong>Jurnal Penjualan</strong>. Pengujian maju ini bertujuan memastikan tidak ada transaksi barang keluar yang terlewat dicatat (mendeteksi <em>understatement</em>).
+          </p>
+          <div class="bg-surfaceMid border-l-2 border-brandSecondary p-2.5 text-xs text-gray-700 space-y-1">
+            <p class="font-bold text-brandSecondary">Kasus PT NDL — Temuan B (BOL-4410):</p>
+            <p>Pengiriman Rp125.000.000 ke PT Mitra Sarana tanggal 20/11/2023 berstatus <em>UNBILLED</em>. Tracing dari berkas gudang membongkar omisi pencatatan ini (AJE-02).</p>
+          </div>
+          <button onclick="focusModeAndArtifact('tracing', 'temuan-b')" class="bg-brandSecondary text-white font-semibold text-xs px-3 py-1.5 rounded hover:bg-teal-800 transition">
+            Simulasikan Tracing (Temuan B) di 3D
+          </button>
+        </div>
+
+        <div class="bg-surfaceLow border-t-4 border-brandAmber border-x border-b border-brandBorder p-4 rounded-b shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="bg-amber-100 text-brandAmber px-2 py-0.5 rounded font-mono text-xs font-bold">Kanan → Kiri (Backward)</span>
+            <span class="text-xs font-bold text-brandError">Asersi Keterjadian</span>
+          </div>
+          <h3 class="font-headline text-base font-bold text-brandPrimary">Siklus Audit &amp; Teknik Vouching</h3>
+          <p class="text-xs text-gray-600 leading-relaxed">
+            Auditor bergerak mundur dari angka di <strong>Laporan Keuangan &amp; Buku Besar</strong> menuju <strong>Dokumen Sumber (BOL &amp; PO)</strong> untuk membuktikan keabsahan dan keberadaan transaksi tercatat (mendeteksi <em>overstatement</em>).
+          </p>
+          <div class="bg-amber-50 border-l-2 border-brandAmber p-2.5 text-xs text-gray-700 space-y-1">
+            <p class="font-bold text-brandAmber">Kasus PT NDL — Temuan A (INV-8842):</p>
+            <p>Faktur Rp450.000.000 atas nama PT Mega Konstruksi dicatat di Jurnal Penjualan. Vouching mundur membuktikan <strong>TIDAK ADA SURAT JALAN (BOL)</strong> maupun PO Klien (AJE-01).</p>
+          </div>
+          <button onclick="focusModeAndArtifact('vouching', 'temuan-a')" class="bg-brandAmber text-white font-semibold text-xs px-3 py-1.5 rounded hover:bg-yellow-700 transition">
+            Simulasikan Vouching (Temuan A) di 3D
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive AJE Simulator & Financial Impact -->
+    <section class="space-y-3 pt-4 border-t border-brandBorder">
+      <div class="flex items-center gap-2 border-b border-brandPrimary pb-2">
+        <span class="bg-brandGold text-brandPrimary text-xs font-mono px-2 py-0.5 rounded uppercase font-bold">03 · Simulator KKP &amp; AJE</span>
+        <h2 class="font-headline text-xl font-bold text-brandPrimary">Usulan Jurnal Penyesuaian Audit (AJE-01 s.d AJE-04)</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Checklist AJE -->
+        <div class="lg:col-span-6 space-y-2">
+          <label class="flex items-start gap-3 bg-surfaceLow border border-brandBorder p-3 rounded hover:bg-surfaceMid cursor-pointer transition">
+            <input type="checkbox" id="chk-aje-1" checked onchange="recomputeAje()" class="mt-1 accent-brandSecondary w-4 h-4">
+            <div class="space-y-1 text-xs">
+              <div class="flex items-center justify-between font-bold text-brandPrimary">
+                <span>AJE-01 · Pembatalan Penjualan Fiktif (Temuan A)</span>
+                <span class="text-brandError font-mono">-Rp450.000.000</span>
+              </div>
+              <p class="font-mono text-gray-600">Dr. Pendapatan Penjualan / Cr. Piutang Usaha Rp450 Jt</p>
+              <p class="text-gray-500 italic">Koreksi faktur #INV-8842 tanpa bukti pengiriman (BOL).</p>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-3 bg-surfaceLow border border-brandBorder p-3 rounded hover:bg-surfaceMid cursor-pointer transition">
+            <input type="checkbox" id="chk-aje-2" checked onchange="recomputeAje()" class="mt-1 accent-brandSecondary w-4 h-4">
+            <div class="space-y-1 text-xs">
+              <div class="flex items-center justify-between font-bold text-brandPrimary">
+                <span>AJE-02 · Pencatatan Unbilled Shipment (Temuan B)</span>
+                <span class="text-brandPine font-mono">+Rp125.000.000</span>
+              </div>
+              <p class="font-mono text-gray-600">Dr. Piutang Usaha / Cr. Pendapatan Penjualan Rp125 Jt</p>
+              <p class="text-gray-500 italic">Mengakui pengiriman #BOL-4410 yang belum difakturkan.</p>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-3 bg-surfaceLow border border-brandBorder p-3 rounded hover:bg-surfaceMid cursor-pointer transition">
+            <input type="checkbox" id="chk-aje-3" checked onchange="recomputeAje()" class="mt-1 accent-brandSecondary w-4 h-4">
+            <div class="space-y-1 text-xs">
+              <div class="flex items-center justify-between font-bold text-brandPrimary">
+                <span>AJE-03 · Koreksi Diskon Tanpa Otorisasi (Temuan C)</span>
+                <span class="text-brandAmber font-mono">Rp30.000.000</span>
+              </div>
+              <p class="font-mono text-gray-600">Dr. Beban Kerugian Diskon / Cr. Piutang Usaha Rp30 Jt</p>
+              <p class="text-gray-500 italic">Koreksi potongan 15% pada #INV-8890 menyimpang Price List.</p>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-3 bg-surfaceLow border border-brandBorder p-3 rounded hover:bg-surfaceMid cursor-pointer transition">
+            <input type="checkbox" id="chk-aje-4" checked onchange="recomputeAje()" class="mt-1 accent-brandSecondary w-4 h-4">
+            <div class="space-y-1 text-xs">
+              <div class="flex items-center justify-between font-bold text-brandPrimary">
+                <span>AJE-04 · Koreksi Sales Cutoff (Temuan E)</span>
+                <span class="text-brandSecondary font-mono">+Rp350.000.000</span>
+              </div>
+              <p class="font-mono text-gray-600">Dr. Piutang Usaha / Cr. Pendapatan Penjualan Rp350 Jt</p>
+              <p class="text-gray-500 italic">Mengakui pengiriman #BOL-4998 tanggal 31/12/23 ke 2023.</p>
+            </div>
+          </label>
+        </div>
+
+        <!-- Tabel Perbandingan & Chart -->
+        <div class="lg:col-span-6 bg-surfaceLow border border-brandBorder p-4 rounded shadow-sm space-y-4">
+          <h3 class="font-headline text-base font-bold text-brandPrimary">Dampak AJE pada Laporan Keuangan 2023</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-surfaceMid font-mono uppercase text-gray-600 border-b border-brandBorder">
+                  <th class="p-2">Pos Laporan Keuangan</th>
+                  <th class="p-2 text-right">Unaudited (Rp)</th>
+                  <th class="p-2 text-right">Post-AJE (Rp)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-brandBorder">
+                <tr>
+                  <td class="p-2 font-medium">Penjualan Bersih</td>
+                  <td class="p-2 text-right font-mono">14.450.000.000</td>
+                  <td class="p-2 text-right font-mono font-bold text-brandSecondary" id="fs-sales">14.475.000.000</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-medium">Laba Operasional Usaha</td>
+                  <td class="p-2 text-right font-mono">3.265.000.000</td>
+                  <td class="p-2 text-right font-mono font-bold text-brandSecondary" id="fs-ebit">3.260.000.000</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-medium">Piutang Usaha (Bruto)</td>
+                  <td class="p-2 text-right font-mono">3.450.000.000</td>
+                  <td class="p-2 text-right font-mono font-bold text-brandSecondary" id="fs-ar">3.445.000.000</td>
+                </tr>
+                <tr class="bg-surfaceMid font-bold">
+                  <td class="p-2">Total Aset Lancar</td>
+                  <td class="p-2 text-right font-mono">6.652.500.000</td>
+                  <td class="p-2 text-right font-mono text-brandPrimary" id="fs-ca">6.647.500.000</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="h-48 relative">
+            <canvas id="aje-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grounding Footer -->
+    <footer class="border-t-2 border-brandPrimary pt-4 text-xs text-gray-500 space-y-1">
+      <p class="font-bold text-brandPrimary">Sumber Data &amp; Dokumen Audit PT NDL:</p>
+      <p>Laporan Keuangan Unaudited, Buku Besar 1120 &amp; 4110, Buku Pembantu Piutang per 31 Des 2023, Proof of Cash Receipts, serta Kertas Kerja Audit KAP Reza &amp; Rekan (SA 500 / Arens Framework Bab 14).</p>
+    </footer>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. REPOSITORY DATA AUDIT PT NDL
+       ========================================================================= */
+    const ARTIFACTS = {
+      'overview': {
+        id: 'overview',
+        title: 'Siklus Penjualan & Penagihan PT NDL',
+        badges: [{ text: '4 Zona 3D', cls: 'bg-brandSecondary text-white' }, { text: '5 Temuan Audit', cls: 'bg-brandGold text-brandPrimary' }],
+        desc: 'Visualisasi 3D memetakan perjalanan bukti transaksi dari Gudang (kiri) menuju Laporan Keuangan (kanan). Aktifkan Mini Game Audit untuk berjalan di dalam diorama dengan karakter Auditor.',
+        meta: [
+          { k: 'Arah Akuntansi', v: 'Dokumen Sumber → Jurnal → Buku Besar → Lap. Keuangan' },
+          { k: 'Arah Audit', v: 'Lap. Keuangan → Buku Besar → Jurnal → Dokumen Sumber' },
+          { k: 'Saldo Penjualan 2023', v: 'Rp14,45 M Unaudited (4 Koreksi AJE)' }
+        ],
+        camOffset: { az: 0.68, el: 0.56, dist: 27.5, tx: 0, ty: 0.9, tz: 0 },
+        pos3D: { x: 0, z: 0 }
+      },
+      'temuan-a': {
+        id: 'temuan-a',
+        title: 'Temuan A — Penjualan Fiktif PT Mega Konstruksi',
+        badges: [{ text: 'Asersi: Keterjadian', cls: 'bg-brandError text-white' }, { text: 'Vouching', cls: 'bg-brandAmber text-white' }],
+        desc: 'Faktur #INV-8842 (20/12/2023) senilai Rp450.000.000 tercatat di Jurnal Penjualan. Vouching mundur membuktikan TIDAK ADA SURAT JALAN (BOL) dan TIDAK ADA PO KLIEN.',
+        meta: [
+          { k: 'Bukti & Nilai', v: 'INV-8842 · Rp450.000.000 (Overstatement)' },
+          { k: 'Prosedur Audit', v: 'Vouching: Jurnal Penjualan → BOL & Customer PO' },
+          { k: 'Kertas Kerja Penyesuaian', v: 'AJE-01: Pembatalan Penjualan Fiktif' }
+        ],
+        camOffset: { az: 0.52, el: 0.52, dist: 12.0, tx: -2.4, ty: 1.1, tz: -0.6 },
+        pos3D: { x: -3.15, z: -0.4 }
+      },
+      'temuan-b': {
+        id: 'temuan-b',
+        title: 'Temuan B — Omisi Faktur (Unbilled Shipment) PT Mitra Sarana',
+        badges: [{ text: 'Asersi: Kelengkapan', cls: 'bg-brandPine text-white' }, { text: 'Tracing', cls: 'bg-brandSecondary text-white' }],
+        desc: 'Pengiriman barang #BOL-4410 tanggal 20/11/2023 senilai Rp125.000.000 berstatus UNBILLED. Tracing maju dari log gudang ke Jurnal Penjualan mengungkap kurang saji pendapatan.',
+        meta: [
+          { k: 'Bukti & Nilai', v: 'BOL-4410 · Rp125.000.000 (Understatement)' },
+          { k: 'Prosedur Audit', v: 'Tracing: BOL Gudang → Sales Journal' },
+          { k: 'Kertas Kerja Penyesuaian', v: 'AJE-02: Pengakuan Pendapatan Unbilled' }
+        ],
+        camOffset: { az: 0.62, el: 0.50, dist: 12.0, tx: -7.2, ty: 1.1, tz: 0.6 },
+        pos3D: { x: -6.4, z: 1.2 }
+      },
+      'temuan-c': {
+        id: 'temuan-c',
+        title: 'Temuan C — Diskon 15% Tanpa Otorisasi PT Bangun Sejahtera',
+        badges: [{ text: 'Asersi: Akurasi', cls: 'bg-brandAmber text-white' }, { text: 'Price List Test', cls: 'bg-brandSecondary text-white' }],
+        desc: 'Faktur #INV-8890 menagih Baja Tulangan 12mm Rp102.000/btg, menyimpang 15% dari Price List resmi Direktur (Rp120.000/btg) tanpa otorisasi tertulis.',
+        meta: [
+          { k: 'Bukti & Nilai', v: 'INV-8890 (Saldo Rp200 Jt) · Koreksi Rp30 Jt' },
+          { k: 'Prosedur Audit', v: 'Uji Akurasi & Verifikasi ke Master Price List' },
+          { k: 'Kertas Kerja Penyesuaian', v: 'AJE-03: Beban Kerugian Diskon' }
+        ],
+        camOffset: { az: 0.78, el: 0.52, dist: 12.2, tx: -6.2, ty: 1.0, tz: -1.6 },
+        pos3D: { x: -5.7, z: -1.65 }
+      },
+      'temuan-d': {
+        id: 'temuan-d',
+        title: 'Temuan D — Indikasi Lapping Kas (CR-1055)',
+        badges: [{ text: 'Indikasi Fraud', cls: 'bg-brandError text-white' }, { text: 'Proof of Cash', cls: 'bg-brandGold text-brandPrimary' }],
+        desc: 'Proof of Cash Desember 2023 menunjukkan Buku Kas mencatat Rp1,68 M sedangkan Rekening Koran Bank hanya Rp1,58 M. Kasir menahan kas Rp100 Jt dan menutupi saldo piutang.',
+        meta: [
+          { k: 'Bukti & Nilai', v: 'CR-1055 · Selisih Kas Rp100.000.000' },
+          { k: 'Defisiensi Kontrol', v: 'Kasir memegang uang tunai sekaligus akses A/R Ledger' },
+          { k: 'Tindak Lanjut', v: 'Investigasi Lapping & Reorganisasi Pemisahan Tugas' }
+        ],
+        camOffset: { az: 0.65, el: 0.48, dist: 11.8, tx: -2.0, ty: 1.0, tz: 1.8 },
+        pos3D: { x: -1.6, z: 1.75 }
+      },
+      'temuan-e': {
+        id: 'temuan-e',
+        title: 'Temuan E — Kesalahan Pisah Batas (Sales Cutoff)',
+        badges: [{ text: 'Asersi: Pisah Batas', cls: 'bg-brandError text-white' }, { text: 'Cutoff Test', cls: 'bg-brandSecondary text-white' }],
+        desc: 'Barang #BOL-4998 (PT Jaya Logistik Rp350 Jt) dikirim 31/12/2023, namun faktur #INV-8902 baru dicatat 04/01/2024. Penjualan 2023 kurang saji.',
+        meta: [
+          { k: 'Bukti & Nilai', v: 'BOL-4998 (31/12/23) vs INV-8902 (04/01/24) Rp350 Jt' },
+          { k: 'Prosedur Audit', v: 'Sales Cutoff Test: Tanggal BOL vs Tanggal Jurnal' },
+          { k: 'Kertas Kerja Penyesuaian', v: 'AJE-04: Pengakuan Cutoff Penjualan 2023' }
+        ],
+        camOffset: { az: 0.45, el: 0.54, dist: 12.2, tx: -4.2, ty: 1.0, tz: 1.5 },
+        pos3D: { x: -4.35, z: 1.65 }
+      },
+      'po-valid': {
+        id: 'po-valid',
+        title: 'Sampel Valid — PT Graha Indah (PO-8840 / BOL-4950)',
+        badges: [{ text: 'Status: Valid', cls: 'bg-brandPine text-white' }],
+        desc: 'Penjualan Rp180.000.000 lengkap dengan PO Klien, Surat Jalan terverifikasi, dan pelunasan tepat waktu pada 18/12/2023.',
+        meta: [{ k: 'Rantai Dokumen', v: 'PO-8840 → BOL-4950 → INV-8840 → CR-1042' }],
+        camOffset: { az: 0.72, el: 0.50, dist: 12.2, tx: -7.0, ty: 1.0, tz: -1.4 },
+        pos3D: { x: -8.1, z: 1.15 }
+      },
+      'gl-subledger': {
+        id: 'gl-subledger',
+        title: 'Buku Besar 1120/4110 & Pembantu Piutang',
+        badges: [{ text: 'Buku Besar', cls: 'bg-brandSecondary text-white' }],
+        desc: 'Rak arsip Buku Besar Akun 1120 (Piutang) dan 4110 (Penjualan) beserta 8 kartu pembantu pelanggan senilai Rp3.450.000.000.',
+        meta: [{ k: 'Saldo Piutang', v: '8 Pelanggan · Saldo Unaudited Rp3,45 M' }],
+        camOffset: { az: 0.62, el: 0.52, dist: 12.5, tx: 2.4, ty: 1.2, tz: 0.0 },
+        pos3D: { x: 2.4, z: -0.35 }
+      },
+      'fs-kkp': {
+        id: 'fs-kkp',
+        title: 'Laporan Keuangan 2023 & Kertas Kerja AJE',
+        badges: [{ text: 'Pelaporan', cls: 'bg-brandGold text-brandPrimary' }],
+        desc: 'Meja final pelaporan keuangan 2023 dan lembar KKP Usulan Penyesuaian Audit (KAP Reza & Rekan).',
+        meta: [{ k: 'Status Audited', v: 'Penjualan Post-AJE: Rp14,475 M' }],
+        camOffset: { az: 0.58, el: 0.52, dist: 12.8, tx: 7.2, ty: 1.2, tz: 0.0 },
+        pos3D: { x: 7.2, z: -0.3 }
+      }
+    };
+
+    /* =========================================================================
+       2. STATE MANAJEMEN & SIMULATOR
+       ========================================================================= */
+    let selectedArtifactId = 'overview';
+    let flowMode = 'both';
+    let isPlaying = true;
+    let isGameMode = false;
+    let simTime = 0;
+    let lastTimestamp = 0;
+    let ajeChartInstance = null;
+    let nearestArtifactId = null;
+
+    // Quest Tracking Progress
+    const visitedArtifacts = new Set();
+
+    // Virtual D-Pad & Keyboard Keys State
+    const keysPressed = { W: false, A: false, S: false, D: false, Up: false, Left: false, Down: false, Right: false };
+
+    function setVirtualKey(key, isDown) {
+      keysPressed[key] = isDown;
+    }
+
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toUpperCase();
+      if (['W', 'A', 'S', 'D', 'ARROWUP', 'ARROWLEFT', 'ARROWDOWN', 'ARROWRIGHT'].includes(k)) {
+        if (k === 'W' || k === 'ARROWUP') keysPressed.Up = true;
+        if (k === 'A' || k === 'ARROWLEFT') keysPressed.Left = true;
+        if (k === 'S' || k === 'ARROWDOWN') keysPressed.Down = true;
+        if (k === 'D' || k === 'ARROWRIGHT') keysPressed.Right = true;
+      }
+      if (e.key.toLowerCase() === 'e' && isGameMode && nearestArtifactId) {
+        interactNearestArtifact();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      const k = e.key.toUpperCase();
+      if (k === 'W' || k === 'ARROWUP') keysPressed.Up = false;
+      if (k === 'A' || k === 'ARROWLEFT') keysPressed.Left = false;
+      if (k === 'S' || k === 'ARROWDOWN') keysPressed.Down = false;
+      if (k === 'D' || k === 'ARROWRIGHT') keysPressed.Right = false;
+    });
+
+    function formatIDR(num) {
+      return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function toggleGameMode() {
+      isGameMode = !isGameMode;
+      const btnTxt = document.getElementById('txt-toggle-game');
+      const dpad = document.getElementById('dpad-container');
+      const prompt = document.getElementById('game-prompt');
+
+      if (isGameMode) {
+        btnTxt.textContent = "Kembali ke Mode Orbit 3D";
+        dpad.classList.remove('hidden');
+        dpad.classList.add('flex');
+        selectArtifact('overview');
+      } else {
+        btnTxt.textContent = "Aktifkan Mini Game Audit";
+        dpad.classList.add('hidden');
+        dpad.classList.remove('flex');
+        prompt.classList.add('hidden');
+      }
+    }
+
+    function interactNearestArtifact() {
+      if (nearestArtifactId) {
+        selectArtifact(nearestArtifactId);
+        visitedArtifacts.add(nearestArtifactId);
+        updateQuestProgress();
+      }
+    }
+
+    function updateQuestProgress() {
+      const temuanKeys = ['temuan-a', 'temuan-b', 'temuan-c', 'temuan-d', 'temuan-e'];
+      const foundCount = temuanKeys.filter(k => visitedArtifacts.has(k)).length;
+      const statusEl = document.getElementById('kpi-quest-status');
+      const subEl = document.getElementById('kpi-quest-sub');
+
+      if (statusEl) {
+        statusEl.textContent = `${foundCount} / 5 Temuan Diselidiki`;
+      }
+      if (subEl) {
+        if (foundCount === 5) {
+          subEl.textContent = "Misi Audit Selesai! KKP Lengkap";
+          subEl.className = "text-xs font-bold text-brandPine mt-0.5";
+        } else {
+          subEl.textContent = `Temukan ${5 - foundCount} bukti fisik lagi`;
+        }
+      }
+    }
+
+    /* =========================================================================
+       3. THREE.JS 3D ENGINE & SCENE GENERATOR
+       ========================================================================= */
+    let scene, camera, renderer, raycaster;
+    let toonGradient = null;
+    let dioramaRoot = null;
+    let auditorAvatar = null;
+    let beaconRing = null;
+
+    const forwardPackets = [];
+    const backwardPackets = [];
+    const meshToArtifact = new Map();
+    const selectableEntries = [];
+    const originalMaterialMap = new Map();
+    const activeEdgeOverlays = [];
+
+    const HERO_CAM = { az: 0.68, el: 0.56, dist: 27.5, tx: 0, ty: 0.9, tz: 0 };
+    const camState = {
+      az: HERO_CAM.az, el: HERO_CAM.el, dist: HERO_CAM.dist,
+      tx: HERO_CAM.tx, ty: HERO_CAM.ty, tz: HERO_CAM.tz,
+      targetAz: HERO_CAM.az, targetEl: HERO_CAM.el, targetDist: HERO_CAM.dist,
+      targetTx: HERO_CAM.tx, targetTy: HERO_CAM.ty, targetTz: HERO_CAM.tz,
+      tweening: false
+    };
+
+    const pointerState = { down: false, dragged: false, startX: 0, startY: 0, lastX: 0, lastY: 0 };
+
+    function createToonRamp() {
+      const data = new Uint8Array([72, 128, 190, 248]);
+      const tex = new THREE.DataTexture(data, 4, 1, THREE.RedFormat);
+      tex.minFilter = THREE.NearestFilter;
+      tex.magFilter = THREE.NearestFilter;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function toonMat(hex, opts) {
+      return new THREE.MeshToonMaterial(Object.assign({ color: hex, gradientMap: toonGradient }, opts || {}));
+    }
+
+    function addEdges(mesh, thresholdDeg = 30, colorHex = 0x17181a, opacity = 0.6) {
+      const line = new THREE.LineSegments(
+        new THREE.EdgesGeometry(mesh.geometry, thresholdDeg),
+        new THREE.LineBasicMaterial({ color: colorHex, transparent: opacity < 1, opacity: opacity, depthWrite: false })
+      );
+      line.userData.isEdgeOverlay = true;
+      line.raycast = () => {};
+      mesh.add(line);
+      return line;
+    }
+
+    function makeDocTexture(headerBg, tagText, titleText, subText) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 320;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fffdf8'; ctx.fillRect(0, 0, 256, 320);
+      ctx.strokeStyle = '#17181a'; ctx.lineWidth = 6; ctx.strokeRect(4, 4, 248, 312);
+      ctx.fillStyle = headerBg; ctx.fillRect(10, 10, 236, 54);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 20px monospace'; ctx.fillText(tagText, 22, 44);
+      ctx.fillStyle = '#17181a'; ctx.font = 'bold 22px sans-serif'; ctx.fillText(titleText, 22, 108);
+      ctx.fillStyle = '#56585c'; ctx.font = 'bold 16px monospace'; ctx.fillText(subText, 22, 146);
+      ctx.fillStyle = '#dedad0';
+      for (let i = 0; i < 5; i++) ctx.fillRect(22, 178 + i * 24, (i === 4 ? 140 : 210), 10);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function registerSelectable(group, artifactId, labelText, subText) {
+      group.userData.artifactId = artifactId;
+      const meshes = [];
+      group.traverse(obj => {
+        if (obj.isMesh && !obj.userData.isEdgeOverlay) {
+          meshes.push(obj);
+          meshToArtifact.set(obj, { artifactId, label: labelText, sub: subText });
+          if (!originalMaterialMap.has(obj)) originalMaterialMap.set(obj, obj.material);
+        }
+      });
+      selectableEntries.push({ artifactId, group, meshes });
+    }
+
+    function buildAuditorAvatar() {
+      const g = new THREE.Group();
+      const shirtM = toonMat(0x17181a);
+      const pantsM = toonMat(0x1f4e5f);
+      const skinM = toonMat(0xe7bfa0);
+      const hatM = toonMat(0xf2b705);
+
+      const legG = new THREE.BoxGeometry(0.14, 0.44, 0.16);
+      const leftLeg = new THREE.Mesh(legG, pantsM); leftLeg.position.set(-0.1, 0.22, 0); addEdges(leftLeg);
+      const rightLeg = new THREE.Mesh(legG, pantsM); rightLeg.position.set(0.1, 0.22, 0); addEdges(rightLeg);
+
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.48, 0.22), shirtM); torso.position.set(0, 0.68, 0); addEdges(torso);
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, 0.24), skinM); head.position.set(0, 1.07, 0); addEdges(head);
+      const hat = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.1, 0.28), hatM); hat.position.set(0, 1.22, 0); addEdges(hat);
+
+      // KKP Clipboard in hand
+      const clipBoard = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.28, 0.04), toonMat(0xd99000));
+      clipBoard.position.set(0.26, 0.65, 0.15);
+      addEdges(clipBoard);
+
+      g.add(leftLeg, rightLeg, torso, head, hat, clipBoard);
+      g.position.set(0, 0.04, 3.0);
+      g.userData.legs = [leftLeg, rightLeg];
+      return g;
+    }
+
+    function buildDioramaScene() {
+      dioramaRoot = new THREE.Group();
+      scene.add(dioramaRoot);
+
+      // 1. Slab Alas 3D (22 x 13.6 m)
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(22.0, 0.48, 13.6), toonMat(0xece8dc));
+      slab.position.y = -0.24;
+      addEdges(slab);
+      dioramaRoot.add(slab);
+
+      // 4 Zona Tiket
+      const zoneX = [-7.2, -2.4, 2.4, 7.2];
+      const zoneColors = [0xe4ebf0, 0xf2ece1, 0xe8efe8, 0xf4e8d8];
+      zoneX.forEach((zx, idx) => {
+        const pad = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.04, 7.2), toonMat(zoneColors[idx]));
+        pad.position.set(zx, 0.02, 0);
+        addEdges(pad);
+        dioramaRoot.add(pad);
+      });
+
+      // ZONA 1: DOKUMEN SUMBER & GUDANG
+      const dock = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.36, 2.4), toonMat(0x9ca3af));
+      dock.position.set(-7.6, 0.18, -2.0); addEdges(dock); dioramaRoot.add(dock);
+
+      // Artefak PO Valid
+      const artValid = new THREE.Group(); artValid.position.set(-8.1, 0.04, 1.15);
+      const pedV = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.8, 0.9), toonMat(0xffffff)); pedV.position.y = 0.4; addEdges(pedV); artValid.add(pedV);
+      const docV = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.06, 1.1), new THREE.MeshToonMaterial({ map: makeDocTexture('#2b6e52', 'PO-8840', 'PT Graha Indah', 'Rp180 Jt VALID'), gradientMap: toonGradient }));
+      docV.position.set(0, 0.85, 0); docV.rotation.x = 0.3; addEdges(docV); artValid.add(docV);
+      dioramaRoot.add(artValid); registerSelectable(artValid, 'po-valid', 'PO-8840 (Valid)', 'PT Graha Indah');
+
+      // Temuan B: Unbilled
+      const artB = new THREE.Group(); artB.position.set(-6.4, 0.04, 1.2);
+      const crateB = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.9, 1.0), toonMat(0xc89b54)); crateB.position.y = 0.45; addEdges(crateB); artB.add(crateB);
+      const docB = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.06, 1.1), new THREE.MeshToonMaterial({ map: makeDocTexture('#1f4e5f', 'TEMUAN B', 'BOL-4410 Unbilled', 'Rp125.000.000'), gradientMap: toonGradient }));
+      docB.position.set(0, 0.95, 0); docB.rotation.x = 0.35; addEdges(docB); artB.add(docB);
+      dioramaRoot.add(artB); registerSelectable(artB, 'temuan-b', 'Temuan B: BOL-4410', 'Unbilled Shipment Rp125 Jt');
+
+      // Temuan C: Diskon 15%
+      const artC = new THREE.Group(); artC.position.set(-5.7, 0.04, -1.65);
+      const standC = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.3, 0.2), toonMat(0x2d3238)); standC.position.y = 0.65; addEdges(standC); artC.add(standC);
+      const docC = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.1, 0.05), new THREE.MeshToonMaterial({ map: makeDocTexture('#d99000', 'TEMUAN C', 'Price List vs INV', 'Diskon 15% Rp30 Jt'), gradientMap: toonGradient }));
+      docC.position.set(0, 0.7, 0.12); addEdges(docC); artC.add(docC);
+      dioramaRoot.add(artC); registerSelectable(artC, 'temuan-c', 'Temuan C: Diskon 15%', 'Akurasi INV-8890');
+
+      // ZONA 2: PENAGIHAN & KASIR
+      const desk2 = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.85, 2.0), toonMat(0xd4b483)); desk2.position.set(-2.4, 0.425, -0.4); addEdges(desk2); dioramaRoot.add(desk2);
+
+      // Temuan A: Fiktif
+      const artA = new THREE.Group(); artA.position.set(-3.15, 0.88, -0.4);
+      const docA = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.1, 1.2), new THREE.MeshToonMaterial({ map: makeDocTexture('#b42318', 'TEMUAN A', 'INV-8842 Fiktif', 'Rp450.000.000'), gradientMap: toonGradient }));
+      addEdges(docA); artA.add(docA);
+      dioramaRoot.add(artA); registerSelectable(artA, 'temuan-a', 'Temuan A: Penjualan Fiktif', 'INV-8842 Tanpa BOL');
+
+      // Temuan D: Lapping Kas
+      const artD = new THREE.Group(); artD.position.set(-1.6, 0.04, 1.75);
+      const safeD = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.0, 1.0), toonMat(0x374151)); safeD.position.y = 0.5; addEdges(safeD); artD.add(safeD);
+      const docD = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.06, 0.95), new THREE.MeshToonMaterial({ map: makeDocTexture('#b42318', 'TEMUAN D', 'CR-1055 Lapping', 'Selisih Kas Rp100 Jt'), gradientMap: toonGradient }));
+      docD.position.set(0, 1.05, 0); addEdges(docD); artD.add(docD);
+      dioramaRoot.add(artD); registerSelectable(artD, 'temuan-d', 'Temuan D: Lapping Kas', 'CR-1055 & Proof of Cash');
+
+      // Temuan E: Cutoff
+      const artE = new THREE.Group(); artE.position.set(-4.35, 0.04, 1.65);
+      const gateE = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.2, 0.1), toonMat(0xf2b705)); gateE.position.y = 1.1; addEdges(gateE); artE.add(gateE);
+      const docE = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.06, 1.0), new THREE.MeshToonMaterial({ map: makeDocTexture('#b45309', 'TEMUAN E', 'BOL-4998 Cutoff', 'Tgl 31 Des vs 4 Jan'), gradientMap: toonGradient }));
+      docE.position.set(0, 0.6, 0.1); docE.rotation.x = 0.4; addEdges(docE); artE.add(docE);
+      dioramaRoot.add(artE); registerSelectable(artE, 'temuan-e', 'Temuan E: Sales Cutoff', 'BOL-4998 (31 Des 2023)');
+
+      // ZONA 3: BUKU BESAR & SUB-LEDGER
+      const artGl = new THREE.Group(); artGl.position.set(2.4, 0.04, -0.35);
+      const rack = new THREE.Mesh(new THREE.BoxGeometry(3.0, 1.8, 1.6), toonMat(0x2d3238)); rack.position.y = 0.9; addEdges(rack); artGl.add(rack);
+      dioramaRoot.add(artGl); registerSelectable(artGl, 'gl-subledger', 'Buku Besar & Pembantu', 'GL 1120/4110 Rp3,45 M');
+
+      // ZONA 4: PELAPORAN KEUANGAN
+      const artFs = new THREE.Group(); artFs.position.set(7.2, 0.04, -0.3);
+      const desk4 = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.9, 2.0), toonMat(0x1f4e5f)); desk4.position.y = 0.45; addEdges(desk4); artFs.add(desk4);
+      dioramaRoot.add(artFs); registerSelectable(artFs, 'fs-kkp', 'Laporan Keuangan & KKP', 'Post-AJE Rp14,475 M');
+
+      // Forward & Backward Motion Track Packets
+      for (let i = 0; i < 5; i++) {
+        const pFwd = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.2, 0.25), toonMat(0x1f4e5f));
+        pFwd.position.set(-8 + i * 3.5, 0.35, 5.0); addEdges(pFwd); dioramaRoot.add(pFwd);
+        forwardPackets.push({ mesh: pFwd, offset: i / 5 });
+
+        const pBwd = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.14, 12), toonMat(0xd99000));
+        pBwd.position.set(8 - i * 3.5, 0.35, -4.8); addEdges(pBwd); dioramaRoot.add(pBwd);
+        backwardPackets.push({ mesh: pBwd, offset: i / 5 });
+      }
+
+      // Avatar Auditor 3D & Ring Selection Marker
+      auditorAvatar = buildAuditorAvatar();
+      dioramaRoot.add(auditorAvatar);
+
+      beaconRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.7, 0.9, 32),
+        new THREE.MeshBasicMaterial({ color: 0xf2b705, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+      );
+      beaconRing.rotation.x = -Math.PI / 2; beaconRing.position.y = 0.07; beaconRing.visible = false;
+      dioramaRoot.add(beaconRing);
+    }
+
+    /* =========================================================================
+       4. INSPEKSI & SELEKSI ARTEFAK 3D
+       ========================================================================= */
+    function clearActiveOverlays() {
+      while (activeEdgeOverlays.length > 0) {
+        const edge = activeEdgeOverlays.pop();
+        if (edge.parent) edge.parent.remove(edge);
+        if (edge.geometry) edge.geometry.dispose();
+      }
+      originalMaterialMap.forEach((origMat, mesh) => { mesh.material = origMat; });
+    }
+
+    function applySelectionVisuals(artifactId) {
+      clearActiveOverlays();
+      if (artifactId === 'overview') {
+        if (beaconRing) beaconRing.visible = false;
+        return;
+      }
+      selectableEntries.forEach(entry => {
+        const isTarget = entry.artifactId === artifactId;
+        entry.meshes.forEach(mesh => {
+          const orig = originalMaterialMap.get(mesh);
+          if (!orig) return;
+          const cloned = orig.clone();
+          if (isTarget) {
+            if (cloned.color) cloned.color.offsetHSL(0, 0.05, 0.08);
+            const edge = new THREE.LineSegments(
+              new THREE.EdgesGeometry(mesh.geometry, 28),
+              new THREE.LineBasicMaterial({ color: 0xf2b705, transparent: true, opacity: 0.95 })
+            );
+            mesh.add(edge); activeEdgeOverlays.push(edge);
+          } else {
+            if (cloned.color) cloned.color.multiplyScalar(0.76);
+          }
+          mesh.material = cloned;
+        });
+        if (isTarget && beaconRing) {
+          const wp = new THREE.Vector3(); entry.group.getWorldPosition(wp);
+          beaconRing.position.set(wp.x, 0.07, wp.z); beaconRing.visible = true;
+        }
+      });
+    }
+
+    function selectArtifact(artifactId) {
+      const data = ARTIFACTS[artifactId] || ARTIFACTS.overview;
+      selectedArtifactId = data.id;
+
+      const sel = document.getElementById('artifact-select'); if (sel) sel.value = data.id;
+      const tEl = document.getElementById('inspector-title'); if (tEl) tEl.textContent = data.title;
+      const dEl = document.getElementById('inspector-desc'); if (dEl) dEl.textContent = data.desc;
+      const bEl = document.getElementById('inspector-badges');
+      if (bEl) bEl.innerHTML = data.badges.map(b => `<span class="px-2 py-0.5 text-xs font-mono font-semibold rounded ${b.cls}">${b.text}</span>`).join('');
+
+      const mEl = document.getElementById('inspector-meta');
+      if (mEl) mEl.innerHTML = data.meta.map(m => `<div><dt class="font-mono text-[10px] text-gray-500 uppercase">${m.k}</dt><dd class="font-semibold text-brandPrimary">${m.v}</dd></div>`).join('');
+
+      const btnClear = document.getElementById('btn-clear-focus');
+      if (btnClear) btnClear.hidden = (data.id === 'overview');
+
+      if (!isGameMode) {
+        const c = data.camOffset;
+        camState.targetAz = c.az; camState.targetEl = c.el; camState.targetDist = c.dist;
+        camState.targetTx = c.tx; camState.targetTy = c.ty; camState.targetTz = c.tz;
+        camState.tweening = true;
+      }
+
+      applySelectionVisuals(data.id);
+    }
+
+    function handleArtifactSelectChange(val) {
+      selectArtifact(val);
+    }
+
+    function setFlowMode(mode) {
+      flowMode = mode;
+      ['both', 'tracing', 'vouching'].forEach(m => {
+        const b = document.getElementById('mode-' + m);
+        if (b) {
+          b.className = (m === mode)
+            ? "px-2.5 py-1 text-xs font-semibold rounded border border-brandPrimary bg-brandPrimary text-white"
+            : "px-2.5 py-1 text-xs font-semibold rounded border border-brandBorder bg-surfaceLow text-brandPrimary hover:bg-surfaceHigh";
+        }
+      });
+    }
+
+    function focusModeAndArtifact(mode, artifactId) {
+      setFlowMode(mode);
+      selectArtifact(artifactId);
+    }
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      const ico = document.getElementById('ico-play');
+      if (ico) ico.setAttribute('data-lucide', isPlaying ? 'pause' : 'play');
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function zoomCamera(delta) {
+      camState.dist = Math.max(8, Math.min(38, camState.dist + delta));
+      camState.targetDist = camState.dist;
+    }
+
+    function resetHeroCamera() {
+      selectArtifact('overview');
+    }
+
+    /* =========================================================================
+       5. GAME PHYSICS & CONTROLLER UPDATE
+       ========================================================================= */
+    function updateAuditorGamePhysics(dt) {
+      if (!auditorAvatar) return;
+      const speed = 4.2;
+      let moveX = 0; let moveZ = 0;
+
+      if (keysPressed.Up) moveZ -= 1;
+      if (keysPressed.Down) moveZ += 1;
+      if (keysPressed.Left) moveX -= 1;
+      if (keysPressed.Right) moveX += 1;
+
+      if (moveX !== 0 || moveZ !== 0) {
+        const len = Math.hypot(moveX, moveZ);
+        moveX = (moveX / len) * speed * dt;
+        moveZ = (moveZ / len) * speed * dt;
+
+        auditorAvatar.position.x = Math.max(-10.2, Math.min(10.2, auditorAvatar.position.x + moveX));
+        auditorAvatar.position.z = Math.max(-6.0, Math.min(6.0, auditorAvatar.position.z + moveZ));
+
+        auditorAvatar.rotation.y = Math.atan2(moveX, moveZ);
+
+        // Leg walk animation
+        const walkT = simTime * 12;
+        auditorAvatar.userData.legs[0].rotation.x = Math.sin(walkT) * 0.5;
+        auditorAvatar.userData.legs[1].rotation.x = -Math.sin(walkT) * 0.5;
+      }
+
+      // Check proximity to 3D Artifacts
+      let closestId = null;
+      let minDist = 1.8;
+
+      Object.keys(ARTIFACTS).forEach(key => {
+        if (key === 'overview') return;
+        const artPos = ARTIFACTS[key].pos3D;
+        const d = Math.hypot(auditorAvatar.position.x - artPos.x, auditorAvatar.position.z - artPos.z);
+        if (d < minDist) {
+          minDist = d;
+          closestId = key;
+        }
+      });
+
+      nearestArtifactId = closestId;
+      const prompt = document.getElementById('game-prompt');
+      const pText = document.getElementById('prompt-text');
+
+      if (closestId) {
+        prompt.classList.remove('hidden');
+        if (pText) pText.textContent = `Tekan E / Klik: ${ARTIFACTS[closestId].title}`;
+      } else {
+        prompt.classList.add('hidden');
+      }
+
+      // Third-person camera follow in game mode
+      if (isGameMode) {
+        camState.targetTx = auditorAvatar.position.x;
+        camState.targetTy = 0.8;
+        camState.targetTz = auditorAvatar.position.z;
+        camState.targetDist = 14.0;
+        camState.tweening = true;
+      }
+    }
+
+    /* =========================================================================
+       6. SIMULATION & RENDER LOOP
+       ========================================================================= */
+    function evaluateScene(t, dt) {
+      // Packets Flow
+      const showFwd = (flowMode === 'both' || flowMode === 'tracing');
+      forwardPackets.forEach(p => {
+        p.mesh.visible = showFwd;
+        const u = ((t * 0.25) + p.offset) % 1;
+        p.mesh.position.x = -8.2 + u * 16.4;
+      });
+
+      const showBwd = (flowMode === 'both' || flowMode === 'vouching');
+      backwardPackets.forEach(p => {
+        p.mesh.visible = showBwd;
+        const u = ((t * 0.25) + p.offset) % 1;
+        p.mesh.position.x = 8.2 - u * 16.4;
+      });
+
+      updateAuditorGamePhysics(dt);
+    }
+
+    function updateCameraTransform() {
+      if (!camera) return;
+      if (camState.tweening) {
+        const k = 0.1;
+        camState.az += (camState.targetAz - camState.az) * k;
+        camState.el += (camState.targetEl - camState.el) * k;
+        camState.dist += (camState.targetDist - camState.dist) * k;
+        camState.tx += (camState.targetTx - camState.tx) * k;
+        camState.ty += (camState.targetTy - camState.ty) * k;
+        camState.tz += (camState.targetTz - camState.tz) * k;
+      }
+      const horiz = camState.dist * Math.cos(camState.el);
+      camera.position.set(
+        camState.tx + horiz * Math.sin(camState.az),
+        camState.ty + camState.dist * Math.sin(camState.el),
+        camState.tz + horiz * Math.cos(camState.az)
+      );
+      camera.lookAt(camState.tx, camState.ty, camState.tz);
+    }
+
+    function initThreeDiorama() {
+      const container = document.getElementById('stage-container');
+      const canvas = document.getElementById('diorama-canvas');
+      if (!container || !canvas) return;
+
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(24, container.clientWidth / container.clientHeight, 0.5, 140);
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setSize(container.clientWidth, container.clientHeight, false);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      toonGradient = createToonRamp();
+      raycaster = new THREE.Raycaster();
+
+      const hemi = new THREE.HemisphereLight(0xfffdf8, 0xc4bfb2, 1.4);
+      scene.add(hemi);
+      const dirLight = new THREE.DirectionalLight(0xfff6e8, 2.0);
+      dirLight.position.set(14, 22, 15);
+      scene.add(dirLight);
+
+      buildDioramaScene();
+
+      // Mouse Orbit & Raycast Pick Event Listeners
+      canvas.addEventListener('pointerdown', e => {
+        pointerState.down = true; pointerState.dragged = false;
+        pointerState.startX = e.clientX; pointerState.startY = e.clientY;
+        pointerState.lastX = e.clientX; pointerState.lastY = e.clientY;
+      });
+
+      canvas.addEventListener('pointermove', e => {
+        if (pointerState.down && !isGameMode) {
+          const dx = e.clientX - pointerState.lastX;
+          const dy = e.clientY - pointerState.lastY;
+          if (Math.hypot(e.clientX - pointerState.startX, e.clientY - pointerState.startY) > 4) pointerState.dragged = true;
+          camState.az -= dx * 0.007;
+          camState.el = Math.max(0.2, Math.min(1.3, camState.el + dy * 0.006));
+          pointerState.lastX = e.clientX; pointerState.lastY = e.clientY;
+        }
+      });
+
+      canvas.addEventListener('pointerup', e => {
+        if (pointerState.down && !pointerState.dragged) {
+          const rect = canvas.getBoundingClientRect();
+          const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+          raycaster.setFromCamera(ndc, camera);
+          const hits = raycaster.intersectObjects(dioramaRoot.children, true);
+          for (let i = 0; i < hits.length; i++) {
+            const info = meshToArtifact.get(hits[i].object);
+            if (info) {
+              selectArtifact(info.artifactId);
+              visitedArtifacts.add(info.artifactId);
+              updateQuestProgress();
+              break;
+            }
+          }
+        }
+        pointerState.down = false;
+      });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight, false);
+      });
+
+      function animate(now) {
+        if (!lastTimestamp) lastTimestamp = now;
+        const dt = Math.min(0.05, (now - lastTimestamp) / 1000);
+        lastTimestamp = now;
+        if (isPlaying) simTime += dt;
+
+        evaluateScene(simTime, dt);
+        updateCameraTransform();
+        renderer.render(scene, camera);
+        requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
+    }
+
+    /* =========================================================================
+       7. SIMULATOR AJE & CHART.JS
+       ========================================================================= */
+    function recomputeAje() {
+      const c1 = document.getElementById('chk-aje-1');
+      const c2 = document.getElementById('chk-aje-2');
+      const c3 = document.getElementById('chk-aje-3');
+      const c4 = document.getElementById('chk-aje-4');
+      if (!c1 || !c2 || !c3 || !c4) return;
+
+      let salesDelta = 0; let arDelta = 0; let expDelta = 0;
+
+      if (c1.checked) { salesDelta -= 450000000; arDelta -= 450000000; }
+      if (c2.checked) { salesDelta += 125000000; arDelta += 125000000; }
+      if (c3.checked) { expDelta += 30000000; arDelta -= 30000000; }
+      if (c4.checked) { salesDelta += 350000000; arDelta += 350000000; }
+
+      const postSales = 14450000000 + salesDelta;
+      const postEbit = 3265000000 + salesDelta - expDelta;
+      const postAr = 3450000000 + arDelta;
+      const postCa = 6652500000 + arDelta;
+
+      document.getElementById('fs-sales').textContent = formatIDR(postSales);
+      document.getElementById('fs-ebit').textContent = formatIDR(postEbit);
+      document.getElementById('fs-ar').textContent = formatIDR(postAr);
+      document.getElementById('fs-ca').textContent = formatIDR(postCa);
+
+      const kpiSales = document.getElementById('kpi-adjusted-sales');
+      const kpiDelta = document.getElementById('kpi-adjusted-delta');
+      if (kpiSales) kpiSales.textContent = 'Rp' + formatIDR(postSales);
+      if (kpiDelta) {
+        const sSign = salesDelta >= 0 ? '+' : '-';
+        const aSign = arDelta >= 0 ? '+' : '-';
+        kpiDelta.textContent = `Penjualan ${sSign}Rp${formatIDR(Math.abs(salesDelta / 1000000))} Jt · Piutang ${aSign}Rp${formatIDR(Math.abs(arDelta / 1000000))} Jt`;
+      }
+
+      updateAjeChart(postSales, postEbit, postAr, postCa);
+    }
+
+    function updateAjeChart(postSales, postEbit, postAr, postCa) {
+      const canvas = document.getElementById('aje-chart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const toM = v => Number((v / 1000000000).toFixed(3));
+      const data2023Un = [14.45, 3.265, 3.45, 6.6525];
+      const data2023Post = [toM(postSales), toM(postEbit), toM(postAr), toM(postCa)];
+
+      if (!ajeChartInstance) {
+        const ctx = canvas.getContext('2d');
+        ajeChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['Penjualan Bersih', 'Laba Operasional', 'Piutang Bruto', 'Total Aset Lancar'],
+            datasets: [
+              { label: '2023 Unaudited (Rp M)', data: data2023Un, backgroundColor: '#1f4e5f', borderRadius: 2 },
+              { label: '2023 Post-AJE (Rp M)', data: data2023Post, backgroundColor: '#f2b705', borderRadius: 2 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom', labels: { font: { family: 'Geist Mono', size: 10 } } }
+            },
+            scales: {
+              y: { beginAtZero: true, ticks: { font: { family: 'Geist Mono', size: 10 }, callback: v => `Rp${v}M` } },
+              x: { ticks: { font: { family: 'Plus Jakarta Sans', size: 10, weight: '600' } } }
+            }
+          }
+        });
+      } else {
+        ajeChartInstance.data.datasets[1].data = data2023Post;
+        ajeChartInstance.update('none');
+      }
+    }
+
+    /* =========================================================================
+       8. INITIALIZATION BOOTSTRAP
+       ========================================================================= */
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+      initThreeDiorama();
+      recomputeAje();
+    });
+  </script>
+</body>
+</html>

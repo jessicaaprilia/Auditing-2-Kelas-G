@@ -1,0 +1,160 @@
+================================================================================
+KERTAS KERJA PEMERIKSAAN AUDIT INDEPENDEN
+PT NUSANTARA DISTRIBUSI LOGISTIK (NDL)
+PERIODE LAPORAN KEUANGAN: 31 DESEMBER 2023
+KAP REZA & REKAN | ACUAN: ISA 500 / SA 500 & ARENS FRAMEWORK BAB 14
+================================================================================
+
+I. EXECUTIVE SUMMARY & IKHTISAR RINGKAS
+--------------------------------------------------------------------------------
+Auditor Independen dari KAP Reza & Rekan telah melakukan prosedur pemeriksaan 
+substantif dan pengujian pengendalian terhadap Siklus Penjualan dan Penagihan 
+PT Nusantara Distribusi Logistik (NDL) untuk tahun buku yang berakhir pada 
+tanggal 31 Desember 2023.
+
+RINGKASAN POSISI KEUANGAN UNAUDITED vs AUDITED (POST-AJE):
+1. Penjualan Bersih:
+   - Saldo Unaudited : Rp14.450.000.000
+   - Total Koreksi AJE: +Rp25.000.000 (Netto)
+   - Saldo Post-AJE  : Rp14.475.000.000
+
+2. Piutang Usaha (Bruto):
+   - Saldo Unaudited : Rp3.450.000.000
+   - Total Koreksi AJE: -Rp5.000.000 (Netto)
+   - Saldo Post-AJE  : Rp3.445.000.000
+
+3. Laba Operasional Usaha (EBIT):
+   - Saldo Unaudited : Rp3.265.000.000
+   - Saldo Post-AJE  : Rp3.260.000.000 (-Rp5.000.000)
+
+
+II. REKONSTRUKSI 5 TEMUAN AUDIT MATERIAL (TEMUAN A - E)
+--------------------------------------------------------------------------------
+
+[TEMUAN A] PENJUALAN FIKTIF TANPA DOKUMEN PENGIRIMAN (SHAM SALES)
+- Entitas Terdampak : PT Mega Konstruksi (Kode Pelanggan: CUST-001)
+- Referensi Dokumen: Faktur Penjualan #INV-8842 (Tanggal: 20/12/2023)
+- Nilai Transaksi   : Rp450.000.000 (Saji Lebih / Overstatement)
+- Asersi Terdampak  : Keterjadian (Occurrence)
+- Prosedur Audit    : Vouching dari Jurnal Penjualan mundur ke Berkas Gudang.
+- Temuan Lapangan   : Tidak ditemukan Surat Jalan (BOL) maupun Customer PO.
+- Defisiensi Kontrol: Sistem ERP mengizinkan penerbitan faktur tanpa verifikasi
+                      otomatis atas nomor Surat Jalan (BOL) prenumbered.
+- Usulan Jurnal     : [AJE-01]
+                      (Dr) Pendapatan Penjualan ....... Rp450.000.000
+                           (Cr) Piutang Usaha .......... Rp450.000.000
+
+--------------------------------------------------------------------------------
+
+[TEMUAN B] PENGIRIMAN BARANG BELUM DIFAKTURKAN (UNBILLED SHIPMENT)
+- Entitas Terdampak : PT Mitra Sarana
+- Referensi Dokumen: Bill of Lading #BOL-4410 (Tanggal: 20/11/2023)
+- Nilai Transaksi   : Rp125.000.000 (Saji Kurang / Understatement)
+- Asersi Terdampak  : Kelengkapan (Completeness)
+- Prosedur Audit    : Tracing dari Berkas Surat Jalan Gudang ke Jurnal.
+- Temuan Lapangan   : Barang telah keluar dari gudang pada November 2023 
+                      namun berstatus UNBILLED (belum diterbitkan faktur).
+- Defisiensi Kontrol: Tidak ada rekonsiliasi berkala antara Log Pengiriman 
+                      Gudang dan Bagian Billing Penagihan.
+- Usulan Jurnal     : [AJE-02]
+                      (Dr) Piutang Usaha .............. Rp125.000.000
+                           (Cr) Pendapatan Penjualan ... Rp125.000.000
+
+--------------------------------------------------------------------------------
+
+[TEMUAN C] DISKON PENJUALAN TANPA OTORISASI RELEVAN
+- Entitas Terdampak : PT Bangun Sejahtera (Kode Pelanggan: CUST-002)
+- Referensi Dokumen: Faktur #INV-8890, BOL-4975 (Tanggal: 22/12/2023)
+- Nilai Transaksi   : Saldo Faktur Rp200.000.000 (Koreksi Diskon Rp30.000.000)
+- Asersi Terdampak  : Akurasi (Accuracy)
+- Prosedur Audit    : Uji Akurasi & Verifikasi ke Master Price List Direktur.
+- Temuan Lapangan   : Produk Baja Tulangan 12mm ditagih Rp102.000/btg (Diskon
+                      15% dari Price List Rp120.000/btg) tanpa persetujuan 
+                      Direktur Pemasaran.
+- Defisiensi Kontrol: User ERP dapat meng-override harga jual standar tanpa
+                      memerlukan verifikasi kata sandi otorisasi berjenjang.
+- Usulan Jurnal     : [AJE-03]
+                      (Dr) Beban Kerugian Diskon ...... Rp30.000.000
+                           (Cr) Piutang Usaha .......... Rp30.000.000
+
+--------------------------------------------------------------------------------
+
+[TEMUAN D] INDIKASI KECURANGAN LAPPING KAS & DEFISIENSI SOD
+- Entitas Terdampak : Pelanggan X (CUST-003) & Pelanggan Y (CUST-004)
+- Referensi Dokumen: Bukti Penerimaan Kas #CR-1055 & Proof of Cash Des 2023
+- Nilai Transaksi   : Selisih Penerimaan Kas Ditahan Rp100.000.000
+- Asersi Terdampak  : Hak & Kewajiban / Keterjadian Kas / Pemisahan Tugas (SoD)
+- Prosedur Audit    : Proof of Cash Receipts & Rekonsiliasi Rekening Koran Bank.
+- Temuan Lapangan   : Catatan Penerimaan Kas sebesar Rp1.680.000.000 sedangkan
+                      Rekening Koran Bank hanya mencatat Rp1.580.000.000. 
+                      Kasir menahan kas Rp100 Jt dan menggunakan pelunasan 
+                      pelanggan lain untuk menutupi piutang Pelanggan X.
+- Defisiensi Kontrol: Kasir memegang fisik uang tunai sekaligus memiliki 
+                      akses pemutakhiran (update) Buku Pembantu Piutang.
+- Tindak Lanjut     : Penyelidikan kecurangan mendalam dan pemisahan fungsi 
+                      kasir dengan akuntansi piutang usaha.
+
+--------------------------------------------------------------------------------
+
+[TEMUAN E] KESALAHAN PISAH BATAS PENJUALAN (SALES CUTOFF ERROR)
+- Entitas Terdampak : PT Jaya Logistik
+- Referensi Dokumen: BOL-4998 (31/12/2023) vs Faktur #INV-8902 (04/01/2024)
+- Nilai Transaksi   : Rp350.000.000 (Saji Kurang Periode 2023)
+- Asersi Terdampak  : Pisah Batas (Timing / Cutoff)
+- Prosedur Audit    : Sales Cutoff Test (Uji Pengiriman 5 Hari Sebelum/Sesudah)
+- Temuan Lapangan   : Barang dikirim dan diserahkan fisik pada 31 Desember 2023,
+                      namun pencatatan penjualan baru dimasukkan ke periode 2024.
+- Defisiensi Kontrol: Pembuatan faktur akhir tahun terlambat dari tanggal fisik 
+                      pengeluaran barang dari gudang.
+- Usulan Jurnal     : [AJE-04]
+                      (Dr) Piutang Usaha .............. Rp350.000.000
+                           (Cr) Pendapatan Penjualan ... Rp350.000.000
+
+
+III. REKAPITULASI DRAFT JURNAL PENYESUAIAN AUDIT (AJE)
+--------------------------------------------------------------------------------
+No. Ref | Nama Akun & Keterangan                      | Debit (Rp)   | Kredit (Rp)
+--------+---------------------------------------------+--------------+--------------
+AJE-01  | Pendapatan Penjualan                        | 450.000.000  |
+        |   Piutang Usaha (PT Mega Konstruksi)        |              | 450.000.000
+        | (Koreksi penjualan fiktif tanpa BOL)        |              |
+--------+---------------------------------------------+--------------+--------------
+AJE-02  | Piutang Usaha (PT Mitra Sarana)             | 125.000.000  |
+        |   Pendapatan Penjualan                      |              | 125.000.000
+        | (Pengakuan pengiriman barang unbilled)      |              |
+--------+---------------------------------------------+--------------+--------------
+AJE-03  | Beban Kerugian Diskon Penjualan             |  30.000.000  |
+        |   Piutang Usaha (PT Bangun Sejahtera)       |              |  30.000.000
+        | (Koreksi diskon 15% tanpa otorisasi)        |              |
+--------+---------------------------------------------+--------------+--------------
+AJE-04  | Piutang Usaha (PT Jaya Logistik)            | 350.000.000  |
+        |   Pendapatan Penjualan                      |              | 350.000.000
+        | (Koreksi pisah batas penjualan 31 Des 2023) |              |
+--------+---------------------------------------------+--------------+--------------
+TOTAL DRAFT PENYESUAIAN AJE                           | 955.000.000  | 955.000.000
+================================================================================
+
+
+IV. REKOMENDASI AUDITOR UNTUK PENGENDALIAN INTERNAL
+--------------------------------------------------------------------------------
+1. Integrasi Sistem ERP & Three-Way Matching:
+   Mengunci sistem ERP agar Faktur Penjualan hanya dapat diterbitkan apabila 
+   nomor Surat Jalan (BOL) prenumbered yang valid sudah diinput oleh Gudang.
+
+2. Pemisahan Tugas (Segregation of Duties - SoD):
+   Mencabut hak akses kasir untuk melakukan pemutakhiran Buku Pembantu Piutang 
+   Usaha (AR Ledger) guna mencegah skema lapping penerimaan kas.
+
+3. Otorisasi Otomatis Pemotongan Harga:
+   Menerapkan otorisasi berjenjang (password approval) dalam sistem ERP untuk 
+   setiap pemberian diskon atau penyimpangan dari Master Price List resmi.
+
+4. Uji Pisah Batas dan Rekonsiliasi Rutin:
+   Melakukan rekonsiliasi mingguan antara Log Pengiriman Gudang dengan Log 
+   Penagihan serta memperketat prosedur cutoff penjualan pada akhir tahun buku.
+
+================================================================================
+Dibuat Oleh  : Tim Auditor Senior KAP Reza & Rekan
+Tanggal      : 15 Januari 2024
+Status       : Selesai / Siap Dimasukkan ke Kertas Kerja Induk (Lead Schedule)
+================================================================================
